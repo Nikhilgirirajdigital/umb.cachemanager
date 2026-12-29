@@ -2,31 +2,22 @@ import type { ApiMessage, CacheKeyRef, CacheStoreInfo, ClearKeysResponse } from 
 
 const BASE = "/umbraco/management/api/v1/cache-manager";
 
-export type TokenProvider = () => Promise<string | undefined>;
+/**
+ * Umbraco 19 has no client-side access token: the httpOnly backoffice cookie is the only
+ * credential, so every request must be allowed to carry it.
+ */
+const REQUEST = {
+  credentials: "include",
+  headers: { Accept: "application/json" },
+} satisfies RequestInit;
 
 /**
- * Thin fetch wrapper over the Cache Manager Management API. It attaches the backoffice bearer
- * token (obtained from UMB_AUTH_CONTEXT by the caller) to every request. No OpenAPI codegen —
- * the surface is six endpoints.
+ * Thin fetch wrapper over the Cache Manager Management API, authenticated by the backoffice
+ * cookie. No OpenAPI codegen — the surface is six endpoints.
  */
 export class CacheManagerRepository {
-  #getToken: TokenProvider;
-
-  constructor(getToken: TokenProvider) {
-    this.#getToken = getToken;
-  }
-
-  async #headers(): Promise<Record<string, string>> {
-    const headers: Record<string, string> = { Accept: "application/json" };
-    const token = await this.#getToken();
-    if (token) {
-      headers["Authorization"] = `Bearer ${token}`;
-    }
-    return headers;
-  }
-
   async getCaches(): Promise<CacheStoreInfo[]> {
-    const res = await fetch(`${BASE}/caches`, { headers: await this.#headers() });
+    const res = await fetch(`${BASE}/caches`, REQUEST);
     if (!res.ok) {
       throw new Error(`Failed to load caches (HTTP ${res.status}).`);
     }
@@ -36,8 +27,8 @@ export class CacheManagerRepository {
   async clearKey(store: string, key: string): Promise<ApiMessage> {
     const query = `store=${encodeURIComponent(store)}&key=${encodeURIComponent(key)}`;
     const res = await fetch(`${BASE}/key?${query}`, {
+      ...REQUEST,
       method: "DELETE",
-      headers: await this.#headers(),
     });
     if (!res.ok) {
       throw new Error(`Failed to clear '${key}' (HTTP ${res.status}).`);
@@ -52,8 +43,9 @@ export class CacheManagerRepository {
    */
   async clearKeys(items: CacheKeyRef[]): Promise<ClearKeysResponse> {
     const res = await fetch(`${BASE}/keys`, {
+      ...REQUEST,
       method: "DELETE",
-      headers: { ...(await this.#headers()), "Content-Type": "application/json" },
+      headers: { ...REQUEST.headers, "Content-Type": "application/json" },
       body: JSON.stringify({ items }),
     });
     if (!res.ok) {
@@ -64,8 +56,8 @@ export class CacheManagerRepository {
 
   async clearAll(): Promise<ApiMessage> {
     const res = await fetch(`${BASE}/all`, {
+      ...REQUEST,
       method: "DELETE",
-      headers: await this.#headers(),
     });
     if (!res.ok) {
       throw new Error(`Failed to clear all caches (HTTP ${res.status}).`);
@@ -76,8 +68,8 @@ export class CacheManagerRepository {
   async clearCustom(store?: string): Promise<ApiMessage> {
     const query = store ? `?store=${encodeURIComponent(store)}` : "";
     const res = await fetch(`${BASE}/custom${query}`, {
+      ...REQUEST,
       method: "DELETE",
-      headers: await this.#headers(),
     });
     if (!res.ok) {
       throw new Error(`Failed to clear your cache (HTTP ${res.status}).`);
@@ -92,8 +84,8 @@ export class CacheManagerRepository {
   async clearSystem(store?: string): Promise<ApiMessage> {
     const query = store ? `?store=${encodeURIComponent(store)}` : "";
     const res = await fetch(`${BASE}/system${query}`, {
+      ...REQUEST,
       method: "DELETE",
-      headers: await this.#headers(),
     });
     if (!res.ok) {
       throw new Error(`Failed to clear the Umbraco & system cache (HTTP ${res.status}).`);

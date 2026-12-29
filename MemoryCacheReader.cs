@@ -39,7 +39,7 @@ public sealed record RawCacheEntry(
 ///   3. the public <c>Keys</c> property (.NET 9+) -> keys only, metadata unavailable.
 ///   4. null -> the caller reports "keys unavailable".
 ///
-/// Verified against .NET 10, where <c>CoherentState</c> holds TWO dictionaries
+/// Verified against .NET 11, where <c>CoherentState</c> holds TWO dictionaries
 /// (<c>_stringEntries</c> and <c>_nonStringEntries</c>); both are read.
 /// </summary>
 public class MemoryCacheReader

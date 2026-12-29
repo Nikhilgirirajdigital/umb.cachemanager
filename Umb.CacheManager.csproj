@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
 
@@ -9,13 +9,14 @@
          Umbraco backoffice discovers umbraco-package.json. -->
     <StaticWebAssetBasePath>/</StaticWebAssetBasePath>
 
-    <!-- NuGet packaging so this can be reused in any Umbraco 17 or later site. -->
+    <!-- NuGet packaging so this can be reused in any Umbraco 19 site. Earlier
+         Umbraco majors are served by the matching earlier majors of the same package id. -->
     <IsPackable>true</IsPackable>
     <PackageId>Umb.CacheManager</PackageId>
     
-    <Version>17.2.0</Version>
+    <Version>19.0.0</Version>
     <Title>Cache Manager</Title>
-    <Description>Backoffice dashboard for Umbraco 17 and later to view and clear the site's in-process caches (Umbraco RuntimeCache and ASP.NET Core IMemoryCache).</Description>
+    <Description>Backoffice dashboard for Umbraco 19 to view and clear the site's in-process caches (Umbraco RuntimeCache and ASP.NET Core IMemoryCache).</Description>
     <Authors>Giriraj Digital</Authors>
     <!-- Must stay in step with the holder named in LICENSE; a nuspec copyright that contradicts
          the bundled licence is worse than none. -->
@@ -25,9 +26,11 @@
     <!-- Rewrite for every <Version> bump — NuGet shows whatever is here against the version
          being published, so stale notes describe the wrong release. -->
     <PackageReleaseNotes>
-17.2.0
-- Introduced pagination for sections with a large number of items, improving performance
-  and usability when managing content.
+19.0.0
+- Umbraco 19 support. Requires Umbraco 19 and .NET 11.
+- The dashboard now authenticates with the backoffice cookie, because Umbraco 19 removed
+  client-side access tokens.
+- Same features as 17.2.0. Sites on earlier Umbraco majors should stay on the matching releases.
     </PackageReleaseNotes>
 
     <!-- nuget.org rejects/warns on packages without these. LICENSE (MIT) and README.md live in
@@ -48,14 +51,11 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
 
-    <!-- One build serves Umbraco 17 and every major after it. The range is a minimum, not a pin —
-         the host site's own Umbraco version always wins, so this only says "17.0.0 or newer".
-         Verified against 17.6.0 and 18.1.0: both target net10.0 and the API surface used here
-         (AppCaches/IAppCache, ManagementApiControllerBase, VersionedApiBackOfficeRoute,
-         AuthorizationPolicies, IComposer/IUmbracoBuilder) is identical across them.
-         Deliberately open-ended: a future major that breaks that surface will fail at runtime
-         rather than at restore, which is the trade-off for not gating each new major. -->
-    <PackageReference Include="Umbraco.Cms.Api.Management" Version="[17.0.0, )" />
+    <!-- One package major per Umbraco major. The range is a minimum within that major, not a pin:
+         the host site's own Umbraco version always wins. It cannot reach back to 18 or earlier
+         (the dashboard relies on Umbraco 19's cookie authentication), and it is capped below 20 so
+         that an untested major is flagged at restore rather than failing at runtime. -->
+    <PackageReference Include="Umbraco.Cms.Api.Management" Version="[19.0.0, 20.0.0)" />
   </ItemGroup>
 
   <ItemGroup>
