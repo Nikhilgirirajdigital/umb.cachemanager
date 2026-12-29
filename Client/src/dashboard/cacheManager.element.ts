@@ -7,7 +7,6 @@ import {
   customElement,
   state,
 } from "@umbraco-cms/backoffice/external/lit";
-import { UMB_AUTH_CONTEXT } from "@umbraco-cms/backoffice/auth";
 import {
   UMB_NOTIFICATION_CONTEXT,
   type UmbNotificationContext,
@@ -49,15 +48,11 @@ export class CacheManagerDashboardElement extends UmbLitElement {
    */
   @state() private _pages: Record<string, number> = {};
 
-  #repo = new CacheManagerRepository(() => this.#getToken());
-  #authContext?: typeof UMB_AUTH_CONTEXT.TYPE;
+  #repo = new CacheManagerRepository();
   #notification?: UmbNotificationContext;
 
   constructor() {
     super();
-    this.consumeContext(UMB_AUTH_CONTEXT, (ctx) => {
-      this.#authContext = ctx;
-    });
     this.consumeContext(UMB_NOTIFICATION_CONTEXT, (ctx) => {
       this.#notification = ctx;
     });
@@ -66,10 +61,6 @@ export class CacheManagerDashboardElement extends UmbLitElement {
   override connectedCallback(): void {
     super.connectedCallback();
     this.#refresh();
-  }
-
-  async #getToken(): Promise<string | undefined> {
-    return this.#authContext ? await this.#authContext.getLatestToken() : undefined;
   }
 
   async #refresh(): Promise<void> {
