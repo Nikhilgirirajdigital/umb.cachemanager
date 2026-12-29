@@ -1,6 +1,7 @@
 # Umb.CacheManager
 
-A backoffice dashboard for **Umbraco 17 and later** that allows you to view,
+A backoffice dashboard for **Umbraco 18** (and Umbraco 17, see
+[Requirements](#requirements)) that allows you to view,
 inspect, and clear application caches without restarting the website.
 
 ## Features
@@ -28,16 +29,33 @@ inspect, and clear application caches without restarting the website.
 
 ## Requirements
 
--   **Umbraco CMS 17**
--   **.NET 10**
+Use the package major that matches your Umbraco major:
+
+| Umbraco CMS | Umb.CacheManager | .NET |
+| ----------- | ---------------- | ---- |
+| 18.x        | 18.x             | 10   |
+| 17.x        | 17.x             | 10   |
 
 ## Installation
 
-Install the package using NuGet:
+**Umbraco 18:**
 
 ``` powershell
-dotnet add package Umb.CacheManager
+dotnet add package Umb.CacheManager --version 18.0.0
 ```
+
+**Umbraco 17:**
+
+``` powershell
+dotnet add package Umb.CacheManager --version 17.2.0
+```
+
+> **Note:** On Umbraco 17, always specify a 17.x version. Without
+> `--version`, NuGet selects the latest release, which requires
+> Umbraco 18.
+
+When upgrading a site from Umbraco 17 to 18, update `Umb.CacheManager` to
+18.x at the same time.
 
 No additional wiring is required. The package automatically registers
 its services and installs the backoffice dashboard.

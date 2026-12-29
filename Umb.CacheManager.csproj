@@ -9,13 +9,14 @@
          Umbraco backoffice discovers umbraco-package.json. -->
     <StaticWebAssetBasePath>/</StaticWebAssetBasePath>
 
-    <!-- NuGet packaging so this can be reused in any Umbraco 17 or later site. -->
+    <!-- NuGet packaging so this can be reused in any Umbraco 18 site. Umbraco 17 is
+         served by the 17.x releases of the same package id. -->
     <IsPackable>true</IsPackable>
     <PackageId>Umb.CacheManager</PackageId>
     
-    <Version>17.2.0</Version>
+    <Version>18.0.0</Version>
     <Title>Cache Manager</Title>
-    <Description>Backoffice dashboard for Umbraco 17 and later to view and clear the site's in-process caches (Umbraco RuntimeCache and ASP.NET Core IMemoryCache).</Description>
+    <Description>Backoffice dashboard for Umbraco 18 to view and clear the site's in-process caches (Umbraco RuntimeCache and ASP.NET Core IMemoryCache).</Description>
     <Authors>Giriraj Digital</Authors>
     <!-- Must stay in step with the holder named in LICENSE; a nuspec copyright that contradicts
          the bundled licence is worse than none. -->
@@ -25,9 +26,9 @@
     <!-- Rewrite for every <Version> bump — NuGet shows whatever is here against the version
          being published, so stale notes describe the wrong release. -->
     <PackageReleaseNotes>
-17.2.0
-- Introduced pagination for sections with a large number of items, improving performance
-  and usability when managing content.
+18.0.0
+- Umbraco 18 support. Requires Umbraco 18 and .NET 10.
+- Same features as 17.2.0. Umbraco 17 sites should stay on the 17.x releases.
     </PackageReleaseNotes>
 
     <!-- nuget.org rejects/warns on packages without these. LICENSE (MIT) and README.md live in
@@ -48,14 +49,10 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
 
-    <!-- One build serves Umbraco 17 and every major after it. The range is a minimum, not a pin —
-         the host site's own Umbraco version always wins, so this only says "17.0.0 or newer".
-         Verified against 17.6.0 and 18.1.0: both target net10.0 and the API surface used here
-         (AppCaches/IAppCache, ManagementApiControllerBase, VersionedApiBackOfficeRoute,
-         AuthorizationPolicies, IComposer/IUmbracoBuilder) is identical across them.
-         Deliberately open-ended: a future major that breaks that surface will fail at runtime
-         rather than at restore, which is the trade-off for not gating each new major. -->
-    <PackageReference Include="Umbraco.Cms.Api.Management" Version="[17.0.0, )" />
+    <!-- One package major per Umbraco major: 18.x serves Umbraco 18, 17.x serves Umbraco 17.
+         The range is a minimum within that major, not a pin — the host site's own Umbraco version
+         always wins. Capped below 19 so an untested major fails at restore, not at runtime. -->
+    <PackageReference Include="Umbraco.Cms.Api.Management" Version="[18.0.0, 19.0.0)" />
   </ItemGroup>
 
   <ItemGroup>
